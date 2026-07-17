@@ -1,0 +1,57 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 48px;
+  border-width: 1px;
+  border-style: solid;
+
+  &--small {
+    padding: 4px 12px;
+    .badge__dot {
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+    }
+    .badge__text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  &--medium {
+    padding: 6px 16px;
+    .badge__dot {
+      width: 10px;
+      height: 10px;
+      margin-right: 8px;
+    }
+    .badge__text {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+  }
+
+  &--large {
+    padding: 8px 20px;
+    .badge__dot {
+      width: 12px;
+      height: 12px;
+      margin-right: 10px;
+    }
+    .badge__text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+  }
+
+  &__dot {
+    border-radius: 50%;
+  }
+
+  &__text {
+    text-transform: uppercase;
+  }
+}

@@ -1,0 +1,222 @@
+.rank {
+  min-height: 100vh;
+  background-color: #F5F5F5;
+
+  &__scroll {
+    height: 100vh;
+  }
+
+  &__level-card {
+    margin: 16px;
+    padding: 24px;
+    background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+    border-radius: 24px;
+    color: #FFFFFF;
+
+    &-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+  }
+
+  &__level-info {
+    margin-left: 20px;
+  }
+
+  &__level-title {
+    display: block;
+    font-size: 40px;
+    font-weight: 700;
+  }
+
+  &__level-subtitle {
+    display: block;
+    font-size: 26px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 4px;
+  }
+
+  &__level-xp {
+    display: block;
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  &__xp-bar {
+    height: 12px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  &__xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #F9A825 0%, #FFC107 100%);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+  }
+
+  &__xp-remaining {
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &__section-title {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    color: #212121;
+    margin-bottom: 16px;
+    padding: 0 16px;
+  }
+
+  &__progress {
+    padding: 0 0 16px;
+
+    &-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 0 16px;
+    }
+
+    &-item {
+      width: calc(50% - 6px);
+      padding: 20px;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    &-value {
+      display: block;
+      font-size: 40px;
+      font-weight: 700;
+      color: #2E7D32;
+    }
+
+    &-label {
+      display: block;
+      font-size: 22px;
+      color: #9E9E9E;
+      margin-top: 4px;
+    }
+  }
+
+  &__rankings {
+    padding-bottom: 16px;
+  }
+
+  &__ranking-card {
+    margin: 0 16px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  &__ranking-row {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #EEEEEE;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__ranking-icon {
+    font-size: 32px;
+    margin-right: 16px;
+  }
+
+  &__ranking-info {
+    flex: 1;
+  }
+
+  &__ranking-label {
+    display: block;
+    font-size: 24px;
+    color: #9E9E9E;
+  }
+
+  &__ranking-value {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: #212121;
+  }
+
+  &__ranking-change {
+    font-size: 26px;
+    font-weight: 600;
+
+    &--up {
+      color: #4CAF50;
+    }
+
+    &--down {
+      color: #F44336;
+    }
+  }
+
+  &__impact {
+    padding-bottom: 16px;
+  }
+
+  &__impact-card {
+    margin: 0 16px;
+    padding: 32px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  &__impact-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 8px solid #2E7D32;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+
+  &__impact-value {
+    font-size: 56px;
+    font-weight: 700;
+    color: #2E7D32;
+  }
+
+  &__impact-max {
+    font-size: 24px;
+    color: #9E9E9E;
+  }
+
+  &__impact-label {
+    font-size: 24px;
+    color: #757575;
+  }
+
+  &__achievements {
+    padding-bottom: 16px;
+  }
+
+  &__achievements-grid {
+    padding: 0 16px;
+  }
+
+  &__achievement-wrapper {
+    margin-bottom: 0;
+  }
+
+  &__bottom-spacer {
+    height: 40px;
+  }
+}

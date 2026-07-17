@@ -1,0 +1,18 @@
+{
+  "miniprogramRoot": "./dist/",
+  "projectname": "earth-atlas",
+  "description": "AI-powered global biodiversity intelligence platform",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "compileHotReLoad": false,
+    "postcss": false,
+    "minified": false,
+    "newFeature": true,
+    "autoAudits": false
+  },
+  "compileType": "miniprogram",
+  "condition": {}
+}

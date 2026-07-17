@@ -1,0 +1,24 @@
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+
+  &__icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+
+  &__value {
+    font-size: 36px;
+    font-weight: 700;
+    color: #212121;
+    margin-bottom: 4px;
+  }
+
+  &__label {
+    font-size: 22px;
+    color: #757575;
+    text-align: center;
+  }
+}

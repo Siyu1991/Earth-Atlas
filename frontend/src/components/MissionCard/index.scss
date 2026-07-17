@@ -1,0 +1,103 @@
+.mission-card {
+  background-color: #FFFFFF;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin-bottom: 20px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  &__icon {
+    font-size: 48px;
+    margin-right: 16px;
+  }
+
+  &__header-info {
+    flex: 1;
+  }
+
+  &__title {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: #212121;
+    margin-bottom: 8px;
+  }
+
+  &__badges {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__difficulty {
+    border-radius: 12px;
+    padding: 4px 12px;
+
+    &-text {
+      font-size: 20px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-transform: capitalize;
+    }
+  }
+
+  &__xp {
+    font-size: 24px;
+    font-weight: 700;
+    color: #F9A825;
+  }
+
+  &__description {
+    display: block;
+    font-size: 26px;
+    color: #757575;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  &__progress-wrapper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  &__progress-bar {
+    flex: 1;
+    height: 12px;
+    background-color: #EEEEEE;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-right: 12px;
+  }
+
+  &__progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2E7D32 0%, #43A047 100%);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+  }
+
+  &__progress-text {
+    font-size: 24px;
+    font-weight: 600;
+    color: #757575;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__participants,
+  &__time-left {
+    font-size: 22px;
+    color: #9E9E9E;
+  }
+}

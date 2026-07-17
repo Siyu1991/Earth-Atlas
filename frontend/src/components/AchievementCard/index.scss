@@ -1,0 +1,67 @@
+.achievement-card {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background-color: #FFFFFF;
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin-bottom: 16px;
+
+  &--locked {
+    opacity: 0.6;
+  }
+
+  &__icon-wrapper {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    border: 3px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #F5F5F5;
+    margin-right: 16px;
+  }
+
+  &__icon {
+    font-size: 40px;
+  }
+
+  &__info {
+    flex: 1;
+  }
+
+  &__title {
+    display: block;
+    font-size: 28px;
+    font-weight: 600;
+    color: #212121;
+    margin-bottom: 4px;
+  }
+
+  &__description {
+    display: block;
+    font-size: 24px;
+    color: #757575;
+    margin-bottom: 8px;
+  }
+
+  &__rarity {
+    display: inline-flex;
+    border-radius: 12px;
+    padding: 4px 12px;
+
+    &-text {
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+
+  &__lock {
+    margin-left: 12px;
+
+    &-icon {
+      font-size: 32px;
+    }
+  }
+}
