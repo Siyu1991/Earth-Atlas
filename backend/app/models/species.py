@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text
+from sqlalchemy.dialects.mysql import JSON
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -26,7 +27,7 @@ class Species(Base):
     diet = Column(String(100), nullable=True, comment="食性: herbivore / carnivore / omnivore / insectivore")
     behavior = Column(Text, nullable=True, comment="行为特征描述")
     lifespan = Column(String(50), nullable=True, comment="预期寿命范围 (如 10-15 years)")
-    image_url = Column(String(500), nullable=True, comment="物种主图 URL")
+    image_urls = Column(JSON, nullable=True, comment="物种图片 URL 列表 (JSON 数组，支持多图片)")
     audio_url = Column(String(500), nullable=True, comment="物种叫声/音频 URL")
     latitude = Column(Float, nullable=True, comment="代表性分布中心纬度")
     longitude = Column(Float, nullable=True, comment="代表性分布中心经度")

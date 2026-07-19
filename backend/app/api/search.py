@@ -58,7 +58,7 @@ def global_search(q: str = Query(..., min_length=1), limit: int = 10, db: Sessio
                 "scientific_name": s.scientific_name,
                 "common_name": s.common_name,
                 "conservation_status": s.conservation_status,
-                "image_url": s.image_url,
+                "image_urls": s.image_urls,
             }
             for s in species
         ],

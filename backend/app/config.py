@@ -3,7 +3,7 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = "mysql+pymysql://root:earthatlas123@localhost:3306/earth_atlas"
+    DATABASE_URL: str = "mysql+pymysql://root:MyNavicatPass123!@47.254.122.134:3306/earth_atlas"
     REDIS_URL: str = "redis://localhost:6379/0"
     SECRET_KEY: str = "earth-atlas-super-secret-key-2024-change-in-production"
     ALGORITHM: str = "HS256"

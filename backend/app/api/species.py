@@ -21,7 +21,7 @@ def get_featured_species(db: Session = Depends(get_db)):
         "kingdom": species.kingdom, "conservation_status": species.conservation_status,
         "description": species.description, "habitat": species.habitat,
         "diet": species.diet, "behavior": species.behavior,
-        "lifespan": species.lifespan, "image_url": species.image_url,
+        "lifespan": species.lifespan, "image_urls": species.image_urls,
         "latitude": species.latitude, "longitude": species.longitude,
         "observation_count": species.observation_count,
     }
@@ -35,7 +35,7 @@ def search_species(q: str = Query(..., min_length=1), limit: int = 10, db: Sessi
             "id": s.id, "scientific_name": s.scientific_name,
             "common_name": s.common_name, "common_name_zh": s.common_name_zh,
             "kingdom": s.kingdom, "conservation_status": s.conservation_status,
-            "image_url": s.image_url, "observation_count": s.observation_count,
+            "image_urls": s.image_urls, "observation_count": s.observation_count,
         }
         for s in results
     ]
@@ -58,7 +58,7 @@ def get_species_detail(species_id: str, db: Session = Depends(get_db)):
         "conservation_status": species.conservation_status,
         "description": species.description, "habitat": species.habitat,
         "diet": species.diet, "behavior": species.behavior,
-        "lifespan": species.lifespan, "image_url": species.image_url,
+        "lifespan": species.lifespan, "image_urls": species.image_urls,
         "audio_url": species.audio_url,
         "latitude": species.latitude, "longitude": species.longitude,
         "observation_count": species.observation_count,
@@ -146,7 +146,7 @@ def list_species(
                 "id": s.id, "scientific_name": s.scientific_name,
                 "common_name": s.common_name, "common_name_zh": s.common_name_zh,
                 "kingdom": s.kingdom, "conservation_status": s.conservation_status,
-                "image_url": s.image_url, "observation_count": s.observation_count,
+                "image_urls": s.image_urls, "observation_count": s.observation_count,
                 "is_featured": s.is_featured,
             }
             for s in items

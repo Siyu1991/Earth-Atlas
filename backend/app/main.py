@@ -4,6 +4,7 @@ from app.config import get_settings
 from app.api import (
     auth, users, species, observations, relationships,
     achievements, missions, community, search, ai, knowledge_graph,
+    image_proxy,
 )
 
 settings = get_settings()
@@ -35,6 +36,7 @@ app.include_router(community.router, prefix=settings.API_V1_PREFIX)
 app.include_router(search.router, prefix=settings.API_V1_PREFIX)
 app.include_router(ai.router, prefix=settings.API_V1_PREFIX)
 app.include_router(knowledge_graph.router, prefix=settings.API_V1_PREFIX)
+app.include_router(image_proxy.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")
