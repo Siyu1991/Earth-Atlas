@@ -1,16 +1,22 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from app.database import get_db
 from app.models.species import Species
 from app.models.observation import Observation
 from app.models.user import User
+from app.media import public_image_urls
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
 
 @router.get("")
-def global_search(q: str = Query(..., min_length=1), limit: int = 10, db: Session = Depends(get_db)):
+def global_search(
+    request: Request,
+    q: str = Query(..., min_length=1),
+    limit: int = 10,
+    db: Session = Depends(get_db),
+):
     pattern = f"%{q}%"
 
     species = (
@@ -58,7 +64,7 @@ def global_search(q: str = Query(..., min_length=1), limit: int = 10, db: Sessio
                 "scientific_name": s.scientific_name,
                 "common_name": s.common_name,
                 "conservation_status": s.conservation_status,
-                "image_urls": s.image_urls,
+                "image_urls": public_image_urls(request, s.image_urls),
             }
             for s in species
         ],

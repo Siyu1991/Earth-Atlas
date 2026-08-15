@@ -1,0 +1,15 @@
+// Runtime aliases backed by the canonical visual tokens in /design.
+@use '../../design/tokens.scss' as design;
+
+$forest: design.$ea-forest;
+$forest-dark: design.$ea-deep-forest;
+$moss: design.$ea-earth-green;
+$leaf: design.$ea-moss-green;
+$canvas: design.$ea-bg-secondary;
+$surface: design.$ea-bg-primary;
+$ink: design.$ea-text-primary;
+$muted: design.$ea-text-secondary;
+$line: design.$ea-divider;
+$danger: #b44b42;
+$warning: #c58a31;
+$success: design.$ea-forest;

@@ -26,7 +26,7 @@
           <tr v-if="paginatedData.length === 0">
             <td :colspan="columns.length" class="empty-cell">
               <div class="empty-state">
-                <p>No data found</p>
+                <p>{{ t('common.noData') }}</p>
               </div>
             </td>
           </tr>
@@ -43,12 +43,12 @@
 
     <div class="table-footer" v-if="totalPages > 1">
       <span class="page-info">
-        Showing {{ (currentPage - 1) * perPage + 1 }}-{{ Math.min(currentPage * perPage, filteredData.length) }} of {{ filteredData.length }}
+        {{ t('common.pageInfo', { from: (currentPage - 1) * perPage + 1, to: Math.min(currentPage * perPage, filteredData.length), total: filteredData.length }) }}
       </span>
       <div class="pagination">
-        <button class="btn btn-sm btn-outline" :disabled="currentPage === 1" @click="currentPage--">Prev</button>
+        <button class="btn btn-sm btn-outline" :disabled="currentPage === 1" @click="currentPage--">{{ t('common.previous') }}</button>
         <span class="page-num">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="btn btn-sm btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">Next</button>
+        <button class="btn btn-sm btn-outline" :disabled="currentPage === totalPages" @click="currentPage++">{{ t('common.next') }}</button>
       </div>
     </div>
   </div>
@@ -56,6 +56,9 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useLocale } from '../composables/useLocale'
+
+const { t } = useLocale()
 
 const props = defineProps({
   columns: { type: Array, required: true },

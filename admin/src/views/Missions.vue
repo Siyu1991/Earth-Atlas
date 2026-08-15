@@ -1,204 +1,45 @@
 <template>
-  <div class="missions-page">
-    <div class="page-header">
-      <h2>Missions</h2>
-      <button class="btn btn-primary" @click="showAddModal = true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Mission
-      </button>
-    </div>
+  <div class="program-page">
+    <header class="page-head"><div><h2>自然项目管理</h2><p>统一管理自然任务、保护行动与线下活动</p></div><button class="btn btn-primary" @click="openCreate">＋ 新建{{ tab === 'missions' ? '任务' : '活动' }}</button></header>
+    <nav class="domain-tabs"><button :class="{active:tab==='missions'}" @click="switchTab('missions')">自然任务 <b>{{ missionItems.length }}</b></button><button :class="{active:tab==='events'}" @click="switchTab('events')">线下活动 <b>{{ eventItems.length }}</b></button></nav>
+    <section class="metrics">
+      <article><span>进行中</span><strong>{{ stats.active }}</strong><small>当前可参与项目</small></article><article><span>累计参与</span><strong>{{ formatCount(stats.participants) }}</strong><small>去重参与人次</small></article><article><span>{{ tab==='missions'?'观察记录':'已报名' }}</span><strong>{{ formatCount(stats.records) }}</strong><small>已确认有效数据</small></article><article><span>待发布</span><strong>{{ stats.drafts }}</strong><small>草稿与即将开始</small></article>
+    </section>
+    <section class="toolbar"><input v-model="search" placeholder="搜索名称或地区" @keyup.enter="load"/><select v-model="statusFilter" @change="load"><option value="">全部状态</option><option value="draft">草稿</option><option value="active">进行中</option><option value="published">已发布</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select><button class="btn btn-outline" @click="load">筛选</button></section>
+    <section class="table-card">
+      <table><thead><tr><th>名称</th><th>分类 / 地区</th><th>时间</th><th>参与数据</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        <tr v-for="item in currentItems" :key="item.id"><td><div class="title-cell"><div class="cover" :style="{backgroundImage:`url(${item.image_url||item.cover_url||''})`}">🌿</div><div><strong>{{ item.title }}</strong><small>{{ item.summary || '暂无摘要' }}</small></div></div></td><td>{{ tab==='missions'?categoryName(item.category):(item.city||'未设置') }}<small class="block">{{ item.region_label||item.venue||'—' }}</small></td><td>{{ date(item.start_date||item.starts_at) }}<small class="block">至 {{ date(item.end_date||item.ends_at) }}</small></td><td>{{ formatCount(item.participants_count||item.registrations_count||0) }}<small class="block">{{ tab==='missions' ? `${item.records_count||0} 条记录` : `${item.capacity||'不限'} 人上限` }}</small></td><td><span :class="['status',item.status]">{{ statusName(item.status) }}</span></td><td><div class="actions"><button @click="edit(item)">编辑</button><button @click="archive(item)">{{ tab==='missions'?'归档':'取消' }}</button></div></td></tr>
+        <tr v-if="!currentItems.length"><td colspan="6" class="empty">暂无数据，点击右上角创建第一个项目</td></tr>
+      </tbody></table>
+    </section>
 
-    <div class="missions-grid">
-      <div v-for="mission in missions" :key="mission.id" class="mission-card card">
-        <div class="mission-header">
-          <div class="mission-icon" :style="{ background: mission.color || '#E8F5E9' }">
-            <svg v-if="mission.type === 'observation'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg v-else-if="mission.type === 'species'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
-            <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </div>
-          <span class="badge badge-green" v-if="mission.active">Active</span>
-          <span class="badge badge-gray" v-else>Inactive</span>
-        </div>
-        <h3 class="mission-title">{{ mission.title }}</h3>
-        <p class="mission-desc">{{ mission.description }}</p>
-        <div class="mission-meta">
-          <span>{{ mission.completions || 0 }} completions</span>
-          <span>{{ mission.points || 0 }} XP</span>
-        </div>
-        <div class="mission-progress">
-          <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: (mission.progress || 0) + '%' }"></div>
-          </div>
-          <span class="progress-text">{{ mission.progress || 0 }}%</span>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="showAddModal" class="modal-overlay" @click.self="showAddModal = false">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>Create Mission</h3>
-          <button class="modal-close" @click="showAddModal = false">&times;</button>
-        </div>
-        <form @submit.prevent="addMission">
-          <div class="form-group">
-            <label>Title</label>
-            <input v-model="newMission.title" class="form-input" required />
-          </div>
-          <div class="form-group">
-            <label>Description</label>
-            <textarea v-model="newMission.description" class="form-input" rows="3" required></textarea>
-          </div>
-          <div class="form-group">
-            <label>Type</label>
-            <select v-model="newMission.type" class="form-input">
-              <option value="observation">Observation</option>
-              <option value="species">Species</option>
-              <option value="challenge">Challenge</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>XP Reward</label>
-            <input v-model.number="newMission.points" type="number" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>Target Count</label>
-            <input v-model.number="newMission.target" type="number" class="form-input" />
-          </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button type="button" class="btn btn-outline" @click="showAddModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary">Create Mission</button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <div v-if="modal" class="modal-overlay" @click.self="modal=false"><form class="editor" @submit.prevent="save"><header><div><h3>{{ editingId?'编辑':'新建' }}{{tab==='missions'?'自然任务':'线下活动'}}</h3><p>用户端展示与业务规则共用以下数据</p></div><button type="button" @click="modal=false">×</button></header>
+      <div class="form-grid"><label class="wide">名称<input v-model="form.title" required/></label><label>状态<select v-model="form.status"><option v-for="s in statusOptions" :key="s.value" :value="s.value">{{s.label}}</option></select></label><label>{{tab==='missions'?'分类':'活动类型'}}<select v-model="form.category"><option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{c.label}}</option></select></label><label class="wide">摘要<input v-model="form.summary" maxlength="500"/></label><label class="wide">详细说明<textarea v-model="form.description" rows="4"/></label><label>开始时间<input v-model="form.start" type="datetime-local" required/></label><label>结束时间<input v-model="form.end" type="datetime-local" required/></label><label>{{tab==='missions'?'地区范围':'城市'}}<input v-model="form.region"/></label><label>{{tab==='missions'?'目标记录数':'人数上限'}}<input v-model.number="form.target" type="number" min="1"/></label><label class="wide">封面 URL<input v-model="form.image" placeholder="/resource_pic/... 或 https://..."/></label><label class="check"><input v-model="form.featured" type="checkbox"/> 首页精选</label><label v-if="tab==='missions'" class="check"><input v-model="form.longTerm" type="checkbox"/> 长期任务</label></div>
+      <footer><button type="button" class="btn btn-outline" @click="modal=false">取消</button><button class="btn btn-primary" :disabled="saving">{{saving?'保存中…':'保存并同步用户端'}}</button></footer></form></div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import api from '../api'
-
-const missions = ref([])
-const showAddModal = ref(false)
-const newMission = ref({ title: '', description: '', type: 'observation', points: 100, target: 10 })
-
-async function addMission() {
-  try {
-    await api.post('/missions', newMission.value)
-    showAddModal.value = false
-    fetchMissions()
-  } catch (e) {
-    alert('Error: ' + e.message)
-  }
-}
-
-async function fetchMissions() {
-  try {
-    const data = await api.get('/missions')
-    missions.value = data.items || data || []
-  } catch {
-    missions.value = [
-      { id: 1, title: 'Rainforest Explorer', description: 'Document 20 species in tropical rainforest biomes', type: 'observation', active: true, completions: 48, points: 500, progress: 65, color: '#E8F5E9' },
-      { id: 2, title: 'Big Cat Tracker', description: 'Identify and photograph 5 different big cat species', type: 'species', active: true, completions: 12, points: 750, progress: 30, color: '#FFF3E0' },
-      { id: 3, title: 'Coral Reef Survey', description: 'Map 50 coral species in your local reef', type: 'challenge', active: true, completions: 23, points: 1000, progress: 45, color: '#E3F2FD' },
-      { id: 4, title: 'Bird Watcher', description: 'Record observations of 30 different bird species', type: 'observation', active: false, completions: 67, points: 300, progress: 100, color: '#F3E5F5' },
-    ]
-  }
-}
-
-onMounted(fetchMissions)
+const tab=ref('missions'),missionItems=ref([]),eventItems=ref([]),search=ref(''),statusFilter=ref(''),modal=ref(false),editingId=ref(null),saving=ref(false)
+const blank=()=>({title:'',summary:'',description:'',status:'draft',category:'bird',start:'',end:'',region:'',target:50,image:'',featured:false,longTerm:false})
+const form=reactive(blank())
+const currentItems=computed(()=>tab.value==='missions'?missionItems.value:eventItems.value)
+const stats=computed(()=>({active:currentItems.value.filter(i=>['active','published'].includes(i.status)).length,participants:currentItems.value.reduce((n,i)=>n+(i.participants_count||i.registrations_count||0),0),records:currentItems.value.reduce((n,i)=>n+(tab.value==='missions'?(i.records_count||0):(i.registrations_count||0)),0),drafts:currentItems.value.filter(i=>['draft','upcoming'].includes(i.status)).length}))
+const categoryOptions=computed(()=>tab.value==='missions'?[{value:'bird',label:'候鸟保护'},{value:'plant',label:'植物调查'},{value:'insect',label:'昆虫监测'},{value:'aquatic',label:'水域生态'},{value:'wildlife',label:'野生动物'},{value:'restoration',label:'生态修复'}]:[{value:'nature_observation',label:'自然观察'},{value:'workshop',label:'工作坊'},{value:'lecture',label:'科普讲座'},{value:'volunteer',label:'志愿行动'}])
+const statusOptions=computed(()=>tab.value==='missions'?[{value:'draft',label:'草稿'},{value:'upcoming',label:'即将开始'},{value:'active',label:'进行中'},{value:'completed',label:'已完成'},{value:'archived',label:'已归档'}]:[{value:'draft',label:'草稿'},{value:'published',label:'已发布'},{value:'finished',label:'已结束'},{value:'cancelled',label:'已取消'}])
+onMounted(load)
+async function load(){try{const query=new URLSearchParams();if(search.value)query.set('search',search.value);if(statusFilter.value)query.set('status_filter',statusFilter.value);const data=await api.get(`/admin/${tab.value}?${query}`);if(tab.value==='missions')missionItems.value=data.items||[];else eventItems.value=data.items||[]}catch(e){console.warn(e)}}
+function switchTab(value){tab.value=value;statusFilter.value='';load()}
+function openCreate(){editingId.value=null;Object.assign(form,blank(),{category:categoryOptions.value[0].value});modal.value=true}
+function edit(item){editingId.value=item.id;Object.assign(form,{title:item.title||'',summary:item.summary||'',description:item.description||'',status:item.status,category:tab.value==='missions'?item.category:item.event_type,start:localDate(item.start_date||item.starts_at),end:localDate(item.end_date||item.ends_at),region:item.region_label||item.city||'',target:item.target_count||item.capacity||50,image:item.image_url||item.cover_url||'',featured:!!item.is_featured,longTerm:!!item.is_long_term});modal.value=true}
+async function save(){saving.value=true;try{const payload=tab.value==='missions'?{title:form.title,summary:form.summary,description:form.description,image_url:form.image||null,category:form.category,scope_type:'national',region_label:form.region,status:form.status,mission_type:'special',target_count:form.target,xp_reward:100,progress_percent:0,is_featured:form.featured,is_long_term:form.longTerm,start_date:new Date(form.start).toISOString(),end_date:new Date(form.end).toISOString(),organizer_name:'Earth Atlas'}:{title:form.title,subtitle:form.summary,summary:form.summary,description:form.description,cover_url:form.image||null,city:form.region,venue:form.region,starts_at:new Date(form.start).toISOString(),ends_at:new Date(form.end).toISOString(),capacity:form.target,status:form.status,event_type:form.category,participation_mode:'offline',tags:[],fee_amount:0,is_featured:form.featured,schedule:[],highlights:[]};const path=`/admin/${tab.value}${editingId.value?`/${editingId.value}`:''}`;editingId.value?await api.put(path,payload):await api.post(path,payload);modal.value=false;await load()}catch(e){alert(e.message)}finally{saving.value=false}}
+async function archive(item){if(!confirm(`确认${tab.value==='missions'?'归档任务':'取消活动'}“${item.title}”？`))return;await api.delete(`/admin/${tab.value}/${item.id}`);load()}
+const formatCount=n=>Number(n||0).toLocaleString(),date=v=>v?new Date(v).toLocaleDateString('zh-CN'):'—',localDate=v=>v?new Date(v).toISOString().slice(0,16):''
+const categoryName=v=>Object.fromEntries(categoryOptions.value.map(i=>[i.value,i.label]))[v]||v,statusName=v=>({draft:'草稿',upcoming:'即将开始',active:'进行中',published:'已发布',completed:'已完成',finished:'已结束',archived:'已归档',cancelled:'已取消'})[v]||v
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.missions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-}
-
-.card {
-  background: var(--card-bg);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border-color);
-}
-
-.mission-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.mission-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mission-title {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.mission-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 12px;
-}
-
-.mission-meta {
-  display: flex;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-}
-
-.mission-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.progress-bar {
-  flex: 1;
-  height: 6px;
-  background: #e2e8f0;
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--primary);
-  border-radius: 3px;
-  transition: width 0.3s;
-}
-
-.progress-text {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  min-width: 36px;
-}
+.program-page{color:#1c2920}.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.page-head h2{font-size:24px}.page-head p{margin-top:5px;color:var(--text-secondary);font-size:13px}.domain-tabs{display:flex;gap:8px;margin-bottom:16px}.domain-tabs button{padding:10px 18px;border:1px solid var(--border-color);border-radius:10px;background:#fff;color:#68756c;font-weight:600}.domain-tabs button.active{border-color:#387343;background:#edf5ed;color:#2e703a}.domain-tabs b{margin-left:6px;padding:2px 7px;border-radius:10px;background:rgba(48,111,58,.1);font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.metrics article,.table-card,.toolbar{border:1px solid var(--border-color);border-radius:14px;background:#fff;box-shadow:var(--shadow-sm)}.metrics article{padding:17px}.metrics span,.metrics small{display:block;color:var(--text-secondary);font-size:12px}.metrics strong{display:block;margin:7px 0 3px;font-size:25px;color:#285f32}.toolbar{display:flex;gap:10px;padding:12px;margin-bottom:14px}.toolbar input,.toolbar select,.form-grid input,.form-grid select,.form-grid textarea{border:1px solid #dfe5df;border-radius:8px;background:#fff;padding:9px 11px;color:inherit}.toolbar input{flex:1}.table-card{overflow:hidden}table{width:100%;border-collapse:collapse}th,td{padding:13px 15px;border-bottom:1px solid #edf0ed;text-align:left;font-size:13px}th{background:#f8faf8;color:#667269;font-size:11px;text-transform:uppercase}.title-cell{display:flex;gap:11px;align-items:center;max-width:330px}.cover{width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#edf3eb center/cover;display:flex;align-items:center;justify-content:center}.title-cell div:last-child{min-width:0}.title-cell strong,.title-cell small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title-cell small,.block{display:block;margin-top:4px;color:var(--text-secondary);font-size:11px}.status{display:inline-block;padding:4px 9px;border-radius:12px;background:#eef1ee;color:#647067;font-size:11px}.status.active,.status.published{background:#e9f4e9;color:#2f763b}.status.draft{background:#f2f2f2}.status.upcoming{background:#fff3df;color:#b36e16}.status.cancelled,.status.archived{background:#f8eaea;color:#a64b4b}.actions{display:flex;gap:8px}.actions button{border:0;background:none;color:#31713b;cursor:pointer}.actions button:last-child{color:#8b5c5c}.empty{text-align:center;color:#8c968e;padding:45px}.modal-overlay{position:fixed;z-index:1000;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(19,30,21,.36)}.editor{width:min(720px,92vw);max-height:90vh;overflow:auto;border-radius:18px;background:#fff;box-shadow:0 30px 80px rgba(20,35,23,.2)}.editor header{display:flex;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #edf0ed}.editor h3{font-size:20px}.editor header p{margin-top:4px;color:#7d887f;font-size:12px}.editor header button{border:0;background:none;font-size:28px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:22px 24px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}.form-grid .wide{grid-column:1/-1}.form-grid .check{flex-direction:row;align-items:center}.editor footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #edf0ed}@media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}.table-card{overflow-x:auto}table{min-width:900px}}
 </style>

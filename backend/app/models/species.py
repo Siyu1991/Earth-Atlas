@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text
+from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text, BigInteger
 from sqlalchemy.dialects.mysql import JSON
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -24,6 +24,8 @@ class Species(Base):
     conservation_status = Column(String(5), nullable=False, default="LC", comment="IUCN 保护状态: LC / NT / VU / EN / CR / EW / EX")
     description = Column(Text, nullable=True, comment="物种描述文本")
     habitat = Column(Text, nullable=True, comment="栖息地描述")
+    habitat_details = Column(JSON, nullable=True, comment="用于提示词生成的结构化栖息地信息")
+    geographic_range = Column(Text, nullable=True, comment="物种地理分布范围")
     diet = Column(String(100), nullable=True, comment="食性: herbivore / carnivore / omnivore / insectivore")
     behavior = Column(Text, nullable=True, comment="行为特征描述")
     lifespan = Column(String(50), nullable=True, comment="预期寿命范围 (如 10-15 years)")
@@ -33,7 +35,16 @@ class Species(Base):
     longitude = Column(Float, nullable=True, comment="代表性分布中心经度")
     observation_count = Column(Integer, default=0, comment="该物种被观测的总次数")
     is_featured = Column(Boolean, default=False, comment="是否为精选/推荐物种")
+    wikipedia_url = Column(String(500), nullable=True, comment="英文 Wikipedia 页面 URL")
+    wikipedia_page_title = Column(String(255), nullable=True, comment="Wikipedia 页面标题")
+    wikipedia_revision_id = Column(BigInteger, nullable=True, comment="Wikipedia 修订版本 ID")
+    wikipedia_summary = Column(Text, nullable=True, comment="英文 Wikipedia 摘要")
+    wikipedia_summary_zh = Column(Text, nullable=True, comment="中文 Wikipedia 摘要")
+    source_updated_at = Column(DateTime, nullable=True, comment="Wikipedia 来源修订时间")
     created_at = Column(DateTime, default=datetime.utcnow, comment="记录创建时间")
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="记录最后更新时间")
 
     observations = relationship("Observation", back_populates="species")
     knowledge_nodes = relationship("KnowledgeGraphNode", back_populates="species")
+    assets = relationship("SpeciesAsset", back_populates="species", cascade="all, delete-orphan")
+    distributions = relationship("SpeciesDistribution", back_populates="species", cascade="all, delete-orphan")

@@ -35,15 +35,13 @@ body {
   background:
     radial-gradient(120% 80% at 50% 0%, #eef0ec 0%, #dfe2dd 55%, #d2d6d0 100%);
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  margin: 0;
+  padding: 0;
   color: var(--ink);
 }
 
 #app {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  width: 100%;
+  min-height: 100vh;
 }

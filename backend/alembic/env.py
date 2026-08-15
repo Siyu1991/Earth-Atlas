@@ -8,8 +8,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from app.database import Base
 from app.models import *  # noqa: import all models
+from app.config import get_settings
 
 config = context.config
+config.set_main_option(
+    "sqlalchemy.url",
+    os.environ.get("ALEMBIC_DATABASE_URL", get_settings().DATABASE_URL).replace(
+        "%", "%%"
+    ),
+)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 

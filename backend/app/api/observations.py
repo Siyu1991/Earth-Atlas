@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import Optional
+from math import asin, cos, radians, sin, sqrt
 from app.database import get_db
 from app.api.deps import require_user, get_current_user
 from app.models.user import User
@@ -17,17 +18,27 @@ def get_nearby(
     db: Session = Depends(get_db),
 ):
     items = observation_service.get_nearby_observations(db, lat, lng, radius_km, limit)
-    return [
-        {
+    result = []
+    for o in items:
+        species = o.species
+        user = o.user
+        post = next((item for item in o.posts if item.status == "published"), None)
+        dlat = radians(o.latitude - lat); dlng = radians(o.longitude - lng)
+        a = sin(dlat / 2) ** 2 + cos(radians(lat)) * cos(radians(o.latitude)) * sin(dlng / 2) ** 2
+        result.append({
             "id": o.id, "user_id": o.user_id, "species_id": o.species_id,
+            "post_id": post.id if post else None,
             "image_url": o.image_url, "latitude": o.latitude, "longitude": o.longitude,
             "address": o.address, "notes": o.notes,
             "confidence_score": o.confidence_score,
             "likes_count": o.likes_count, "comments_count": o.comments_count,
+            "verification_status": o.verification_status,
+            "distance_km": round(6371 * 2 * asin(sqrt(a)), 3),
+            "species": ({"id": species.id, "name": species.common_name_zh or species.common_name or species.scientific_name, "scientific_name": species.scientific_name, "category": species.category} if species else None),
+            "observer": ({"id": user.id, "name": user.display_name or user.username, "avatar_url": user.avatar_url, "level": user.level} if user else None),
             "created_at": o.created_at.isoformat() if o.created_at else None,
-        }
-        for o in items
-    ]
+        })
+    return result
 
 
 @router.get("/feed")
@@ -75,6 +86,10 @@ def create_observation(data: ObservationCreate, current_user: User = Depends(req
         ai_identified=data.ai_identified,
         identified_species_name=data.identified_species_name,
         weather=data.weather, temperature=data.temperature,
+        altitude_m=data.altitude_m,
+        horizontal_accuracy_m=data.horizontal_accuracy_m,
+        location_source=data.location_source,
+        location_captured_at=data.location_captured_at,
     )
     return obs
 

@@ -16,6 +16,10 @@ class User(Base):
     username = Column(String(50), unique=True, nullable=False, index=True, comment="用户名，全局唯一")
     display_name = Column(String(100), nullable=True, comment="用户昵称/显示名称")
     avatar_url = Column(String(500), nullable=True, comment="头像图片 URL")
+    cover_url = Column(String(500), nullable=True, comment="观察者主页封面图片 URL")
+    location_name = Column(String(200), nullable=True, comment="用户公开展示地区")
+    membership_title = Column(String(100), nullable=True, comment="社区身份或会员称号")
+    is_verified_observer = Column(Boolean, nullable=False, default=False, comment="是否为平台认证自然观察者")
     bio = Column(Text, nullable=True, comment="用户个人简介")
     password_hash = Column(String(255), nullable=True, comment="密码哈希值 (bcrypt)")
     auth_provider = Column(String(20), nullable=False, default="email", comment="认证来源: email / google / wechat")
@@ -42,8 +46,8 @@ class UserAchievement(Base):
     __table_args__ = {"comment": "用户成就关联表 — 记录用户已获得的成就及进度"}
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), comment="记录唯一标识 (UUID)")
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, comment="关联用户 ID")
-    achievement_id = Column(String(36), ForeignKey("achievements.id"), nullable=False, comment="关联成就 ID")
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE", onupdate="CASCADE"), nullable=False, comment="关联用户 ID")
+    achievement_id = Column(String(36), ForeignKey("achievements.id", ondelete="CASCADE", onupdate="CASCADE"), nullable=False, comment="关联成就 ID")
     progress = Column(Integer, default=0, comment="当前完成进度 (0-100)")
     earned_at = Column(DateTime, nullable=True, comment="成就获得时间，未完成时为 NULL")
 

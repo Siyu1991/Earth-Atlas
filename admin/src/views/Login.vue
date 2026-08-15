@@ -1,28 +1,31 @@
 <template>
   <div class="login-page">
+    <button class="language-switch" type="button" @click="toggleLocale">
+      {{ locale === 'zh-CN' ? t('language.english') : t('language.chinese') }}
+    </button>
     <div class="login-card">
       <div class="login-logo">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <h1>Earth Atlas</h1>
-        <p>Admin Dashboard</p>
+        <p>{{ t('login.subtitle') }}</p>
       </div>
 
       <form @submit.prevent="handleLogin" class="login-form">
         <div v-if="error" class="error-banner">{{ error }}</div>
 
         <div class="form-group">
-          <label>Email</label>
+          <label>{{ t('login.email') }}</label>
           <input v-model="email" type="email" class="form-input" placeholder="admin@earthatlas.com" required />
         </div>
 
         <div class="form-group">
-          <label>Password</label>
-          <input v-model="password" type="password" class="form-input" placeholder="Enter password" required />
+          <label>{{ t('login.password') }}</label>
+          <input v-model="password" type="password" class="form-input" :placeholder="t('login.passwordPlaceholder')" required />
         </div>
 
         <button type="submit" class="btn btn-primary login-btn" :disabled="loading">
           <span v-if="loading" class="spinner"></span>
-          {{ loading ? 'Signing in...' : 'Sign In' }}
+          {{ loading ? t('login.submitting') : t('login.submit') }}
         </button>
       </form>
     </div>
@@ -32,8 +35,10 @@
 <script setup>
 import { ref } from 'vue'
 import { useAuth } from '../composables/useAuth'
+import { useLocale } from '../composables/useLocale'
 
 const { login } = useAuth()
+const { locale, t, toggleLocale } = useLocale()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -45,7 +50,7 @@ async function handleLogin() {
   try {
     await login(email.value, password.value)
   } catch (e) {
-    error.value = e.message || 'Login failed'
+    error.value = e.message || t('login.failed')
   } finally {
     loading.value = false
   }
@@ -60,6 +65,19 @@ async function handleLogin() {
   justify-content: center;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
   padding: 24px;
+}
+
+.language-switch {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
 }
 
 .login-card {

@@ -14,7 +14,7 @@ export default defineAppConfig({
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#FFFFFF',
-    navigationBarTitleText: 'Earth Atlas',
+    navigationBarTitleText: '地球图鉴',
     navigationBarTextStyle: 'black',
     backgroundColor: '#F5F5F5',
   },
@@ -26,31 +26,31 @@ export default defineAppConfig({
     list: [
       {
         pagePath: 'pages/home/index',
-        text: 'Explore',
+        text: '探索',
         iconPath: 'assets/icons/explore.png',
         selectedIconPath: 'assets/icons/explore-active.png',
       },
       {
         pagePath: 'pages/globe/index',
-        text: 'Atlas',
+        text: '图鉴',
         iconPath: 'assets/icons/atlas.png',
         selectedIconPath: 'assets/icons/atlas-active.png',
       },
       {
         pagePath: 'pages/observe/index',
-        text: 'Observe',
+        text: '观察',
         iconPath: 'assets/icons/observe.png',
         selectedIconPath: 'assets/icons/observe-active.png',
       },
       {
         pagePath: 'pages/community/index',
-        text: 'Community',
+        text: '社区',
         iconPath: 'assets/icons/community.png',
         selectedIconPath: 'assets/icons/community-active.png',
       },
       {
         pagePath: 'pages/profile/index',
-        text: 'Profile',
+        text: '我的',
         iconPath: 'assets/icons/profile.png',
         selectedIconPath: 'assets/icons/profile-active.png',
       },

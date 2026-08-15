@@ -1,18 +1,18 @@
 <template>
   <div class="observations-page">
     <div class="page-header">
-      <h2>Observations</h2>
+      <h2>{{ t('observations.heading') }}</h2>
       <div class="header-stats">
-        <span class="stat-pill pending">{{ pendingCount }} pending</span>
+        <span class="stat-pill pending">{{ t('observations.pending', { count: pendingCount }) }}</span>
       </div>
     </div>
 
-    <DataTable :columns="columns" :data="observations" search-placeholder="Search observations...">
+    <DataTable :columns="columns" :data="observations" :search-placeholder="t('observations.search')">
       <template #image="{ row }">
         <div class="obs-image" v-if="row.image_url">
           <img :src="row.image_url" alt="Observation" />
         </div>
-        <span v-else class="no-image">No image</span>
+        <span v-else class="no-image">{{ t('observations.noImage') }}</span>
       </template>
       <template #confidence="{ value }">
         <div class="confidence-bar">
@@ -21,7 +21,7 @@
         </div>
       </template>
       <template #status="{ value }">
-        <span :class="'badge badge-' + getObsStatusColor(value)">{{ value || 'pending' }}</span>
+        <span :class="'badge badge-' + getObsStatusColor(value)">{{ statusLabel(value || 'pending') }}</span>
       </template>
       <template #actions="{ row }">
         <div class="action-btns" v-if="row.status !== 'approved' && row.status !== 'rejected'">
@@ -41,21 +41,21 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import DataTable from '../components/DataTable.vue'
+import { useLocale } from '../composables/useLocale'
 
+const { t } = useLocale()
 const observations = ref([])
 
 const pendingCount = computed(() => observations.value.filter(o => o.status === 'pending' || !o.status).length)
 
-const columns = [
-  { key: 'image', label: 'Image', sortable: false },
-  { key: 'user_name', label: 'User' },
-  { key: 'species_name', label: 'Species' },
-  { key: 'location', label: 'Location' },
-  { key: 'date', label: 'Date' },
-  { key: 'confidence', label: 'Confidence' },
-  { key: 'status', label: 'Status' },
-  { key: 'actions', label: 'Actions', sortable: false },
-]
+const columns = computed(() => [
+  { key: 'image', label: t('observations.image'), sortable: false }, { key: 'user_name', label: t('observations.user') },
+  { key: 'species_name', label: t('observations.species') }, { key: 'location', label: t('observations.location') },
+  { key: 'date', label: t('observations.date') }, { key: 'confidence', label: t('observations.confidence') },
+  { key: 'status', label: t('observations.status') }, { key: 'actions', label: t('observations.actions'), sortable: false },
+])
+
+function statusLabel(status) { return t(`common.status.${status}`) }
 
 function getConfidenceColor(val) {
   if (val >= 80) return '#2E7D32'
@@ -73,7 +73,7 @@ async function approve(row) {
     await api.patch(`/observations/${row.id}/approve`)
     row.status = 'approved'
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 
@@ -82,7 +82,7 @@ async function reject(row) {
     await api.patch(`/observations/${row.id}/reject`)
     row.status = 'rejected'
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 

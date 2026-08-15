@@ -1,10 +1,10 @@
 <template>
   <div class="community-page">
     <div class="page-header">
-      <h2>Community Moderation</h2>
+      <h2>{{ t('community.heading') }}</h2>
       <div class="tab-bar">
-        <button :class="['tab', activeTab === 'posts' && 'active']" @click="activeTab = 'posts'">Posts</button>
-        <button :class="['tab', activeTab === 'comments' && 'active']" @click="activeTab = 'comments'">Comments</button>
+        <button :class="['tab', activeTab === 'posts' && 'active']" @click="activeTab = 'posts'">{{ t('community.posts') }}</button>
+        <button :class="['tab', activeTab === 'comments' && 'active']" @click="activeTab = 'comments'">{{ t('community.comments') }}</button>
       </div>
     </div>
 
@@ -18,7 +18,7 @@
               <span class="mod-time">{{ post.created_at }}</span>
             </div>
           </div>
-          <span :class="'badge badge-' + getPostStatusColor(post.status)">{{ post.status }}</span>
+          <span :class="'badge badge-' + getPostStatusColor(post.status)">{{ statusLabel(post.status) }}</span>
         </div>
         <p class="mod-content">{{ post.content }}</p>
         <div class="mod-footer">
@@ -31,11 +31,11 @@
             {{ post.comment_count || 0 }}
           </span>
           <div class="mod-actions" v-if="post.status === 'pending' || post.status === 'flagged'">
-            <button class="btn btn-sm btn-primary" @click="moderatePost(post, 'approved')">Approve</button>
-            <button class="btn btn-sm btn-danger" @click="moderatePost(post, 'removed')">Remove</button>
+            <button class="btn btn-sm btn-primary" @click="moderatePost(post, 'approved')">{{ t('common.approve') }}</button>
+            <button class="btn btn-sm btn-danger" @click="moderatePost(post, 'removed')">{{ t('common.remove') }}</button>
           </div>
           <div class="mod-actions" v-else>
-            <button class="btn btn-sm btn-danger" @click="moderatePost(post, 'removed')">Remove</button>
+            <button class="btn btn-sm btn-danger" @click="moderatePost(post, 'removed')">{{ t('common.remove') }}</button>
           </div>
         </div>
       </div>
@@ -51,17 +51,17 @@
               <span class="mod-time">{{ comment.created_at }}</span>
             </div>
           </div>
-          <span :class="'badge badge-' + getCommentStatusColor(comment.status)">{{ comment.status }}</span>
+          <span :class="'badge badge-' + getCommentStatusColor(comment.status)">{{ statusLabel(comment.status) }}</span>
         </div>
         <p class="mod-content">{{ comment.content }}</p>
         <div class="mod-footer">
-          <span class="mod-target">On: {{ comment.target_title }}</span>
+          <span class="mod-target">{{ t('community.on', { title: comment.target_title }) }}</span>
           <div class="mod-actions" v-if="comment.status === 'pending' || comment.status === 'flagged'">
-            <button class="btn btn-sm btn-primary" @click="moderateComment(comment, 'approved')">Approve</button>
-            <button class="btn btn-sm btn-danger" @click="moderateComment(comment, 'removed')">Remove</button>
+            <button class="btn btn-sm btn-primary" @click="moderateComment(comment, 'approved')">{{ t('common.approve') }}</button>
+            <button class="btn btn-sm btn-danger" @click="moderateComment(comment, 'removed')">{{ t('common.remove') }}</button>
           </div>
           <div class="mod-actions" v-else>
-            <button class="btn btn-sm btn-danger" @click="moderateComment(comment, 'removed')">Remove</button>
+            <button class="btn btn-sm btn-danger" @click="moderateComment(comment, 'removed')">{{ t('common.remove') }}</button>
           </div>
         </div>
       </div>
@@ -72,26 +72,29 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '../api'
+import { useLocale } from '../composables/useLocale'
 
+const { t } = useLocale()
 const activeTab = ref('posts')
 const posts = ref([])
 const comments = ref([])
 
 function getPostStatusColor(s) { return { approved: 'green', pending: 'yellow', flagged: 'red', removed: 'gray' }[s] || 'gray' }
 function getCommentStatusColor(s) { return { approved: 'green', pending: 'yellow', flagged: 'red', removed: 'gray' }[s] || 'gray' }
+function statusLabel(status) { return t(`common.status.${status}`) }
 
 async function moderatePost(post, status) {
   try {
     await api.patch(`/community/posts/${post.id}/moderate`, { status })
     post.status = status
-  } catch (e) { alert('Error: ' + e.message) }
+  } catch (e) { alert(t('common.error', { message: e.message })) }
 }
 
 async function moderateComment(comment, status) {
   try {
     await api.patch(`/community/comments/${comment.id}/moderate`, { status })
     comment.status = status
-  } catch (e) { alert('Error: ' + e.message) }
+  } catch (e) { alert(t('common.error', { message: e.message })) }
 }
 
 onMounted(async () => {

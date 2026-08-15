@@ -1,35 +1,35 @@
 <template>
   <div class="settings-page">
-    <h2>Settings</h2>
+    <h2>{{ t('settings.heading') }}</h2>
 
     <div class="settings-grid">
       <div class="card settings-section">
-        <h3>General Settings</h3>
+        <h3>{{ t('settings.general') }}</h3>
         <div class="form-group">
-          <label>Platform Name</label>
+          <label>{{ t('settings.platformName') }}</label>
           <input v-model="settings.platform_name" class="form-input" />
         </div>
         <div class="form-group">
-          <label>Description</label>
+          <label>{{ t('settings.description') }}</label>
           <textarea v-model="settings.description" class="form-input" rows="3"></textarea>
         </div>
         <div class="form-group">
-          <label>Maintenance Mode</label>
+          <label>{{ t('settings.maintenance') }}</label>
           <div class="toggle-row">
             <label class="toggle">
               <input type="checkbox" v-model="settings.maintenance_mode" />
               <span class="toggle-slider"></span>
             </label>
-            <span class="toggle-label">{{ settings.maintenance_mode ? 'Enabled' : 'Disabled' }}</span>
+            <span class="toggle-label">{{ settings.maintenance_mode ? t('common.enabled') : t('common.disabled') }}</span>
           </div>
         </div>
-        <button class="btn btn-primary" @click="saveGeneral">Save Changes</button>
+        <button class="btn btn-primary" @click="saveGeneral">{{ t('settings.save') }}</button>
       </div>
 
       <div class="card settings-section">
-        <h3>AI Provider Configuration</h3>
+        <h3>{{ t('settings.ai') }}</h3>
         <div class="form-group">
-          <label>Provider</label>
+          <label>{{ t('settings.provider') }}</label>
           <select v-model="settings.ai_provider" class="form-input">
             <option value="openai">OpenAI</option>
             <option value="anthropic">Anthropic</option>
@@ -37,56 +37,56 @@
           </select>
         </div>
         <div class="form-group">
-          <label>API Key</label>
+          <label>{{ t('settings.apiKey') }}</label>
           <input v-model="settings.ai_api_key" type="password" class="form-input" placeholder="sk-..." />
         </div>
         <div class="form-group">
-          <label>Model</label>
+          <label>{{ t('settings.model') }}</label>
           <input v-model="settings.ai_model" class="form-input" placeholder="gpt-4o" />
         </div>
         <div class="form-group">
-          <label>Max Tokens</label>
+          <label>{{ t('settings.maxTokens') }}</label>
           <input v-model.number="settings.ai_max_tokens" type="number" class="form-input" />
         </div>
-        <button class="btn btn-primary" @click="saveAI">Save AI Config</button>
+        <button class="btn btn-primary" @click="saveAI">{{ t('settings.saveAi') }}</button>
       </div>
 
       <div class="card settings-section">
-        <h3>Email Settings</h3>
+        <h3>{{ t('settings.email') }}</h3>
         <div class="form-group">
-          <label>SMTP Host</label>
+          <label>{{ t('settings.smtpHost') }}</label>
           <input v-model="settings.smtp_host" class="form-input" />
         </div>
         <div class="form-group">
-          <label>SMTP Port</label>
+          <label>{{ t('settings.smtpPort') }}</label>
           <input v-model="settings.smtp_port" class="form-input" />
         </div>
         <div class="form-group">
-          <label>From Email</label>
+          <label>{{ t('settings.fromEmail') }}</label>
           <input v-model="settings.smtp_from" class="form-input" />
         </div>
-        <button class="btn btn-primary" @click="saveEmail">Save Email Config</button>
+        <button class="btn btn-primary" @click="saveEmail">{{ t('settings.saveEmail') }}</button>
       </div>
 
       <div class="card settings-section">
-        <h3>Storage</h3>
+        <h3>{{ t('settings.storage') }}</h3>
         <div class="storage-info">
           <div class="storage-row">
-            <span>Images</span>
+            <span>{{ t('settings.images') }}</span>
             <span>2.4 GB</span>
           </div>
           <div class="storage-row">
-            <span>Documents</span>
+            <span>{{ t('settings.documents') }}</span>
             <span>156 MB</span>
           </div>
           <div class="storage-row">
-            <span>Database</span>
+            <span>{{ t('settings.database') }}</span>
             <span>890 MB</span>
           </div>
           <div class="storage-bar">
             <div class="storage-fill" style="width: 34%"></div>
           </div>
-          <span class="storage-text">3.4 GB of 10 GB used</span>
+          <span class="storage-text">{{ t('settings.storageUsed') }}</span>
         </div>
       </div>
     </div>
@@ -96,7 +96,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '../api'
+import { useLocale } from '../composables/useLocale'
 
+const { t } = useLocale()
 const settings = ref({
   platform_name: 'Earth Atlas',
   description: 'A biodiversity platform for documenting and discovering species around the world.',
@@ -117,9 +119,9 @@ async function saveGeneral() {
       description: settings.value.description,
       maintenance_mode: settings.value.maintenance_mode,
     })
-    alert('Settings saved!')
+    alert(t('settings.saved'))
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 
@@ -131,9 +133,9 @@ async function saveAI() {
       model: settings.value.ai_model,
       max_tokens: settings.value.ai_max_tokens,
     })
-    alert('AI config saved!')
+    alert(t('settings.aiSaved'))
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 
@@ -144,9 +146,9 @@ async function saveEmail() {
       smtp_port: settings.value.smtp_port,
       smtp_from: settings.value.smtp_from,
     })
-    alert('Email config saved!')
+    alert(t('settings.emailSaved'))
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 

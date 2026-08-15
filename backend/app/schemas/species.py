@@ -16,6 +16,8 @@ class SpeciesCreate(BaseModel):
     conservation_status: str = "LC"
     description: Optional[str] = None
     habitat: Optional[str] = None
+    habitat_details: Optional[dict] = None
+    geographic_range: Optional[str] = None
     diet: Optional[str] = None
     behavior: Optional[str] = None
     lifespan: Optional[str] = None
@@ -23,6 +25,12 @@ class SpeciesCreate(BaseModel):
     audio_url: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    wikipedia_url: Optional[str] = None
+    wikipedia_page_title: Optional[str] = None
+    wikipedia_revision_id: Optional[int] = None
+    wikipedia_summary: Optional[str] = None
+    wikipedia_summary_zh: Optional[str] = None
+    source_updated_at: Optional[datetime] = None
 
 
 class SpeciesResponse(BaseModel):
@@ -39,6 +47,8 @@ class SpeciesResponse(BaseModel):
     conservation_status: str
     description: Optional[str] = None
     habitat: Optional[str] = None
+    habitat_details: Optional[dict] = None
+    geographic_range: Optional[str] = None
     diet: Optional[str] = None
     behavior: Optional[str] = None
     lifespan: Optional[str] = None
@@ -48,7 +58,14 @@ class SpeciesResponse(BaseModel):
     longitude: Optional[float] = None
     observation_count: int = 0
     is_featured: bool = False
+    wikipedia_url: Optional[str] = None
+    wikipedia_page_title: Optional[str] = None
+    wikipedia_revision_id: Optional[int] = None
+    wikipedia_summary: Optional[str] = None
+    wikipedia_summary_zh: Optional[str] = None
+    source_updated_at: Optional[datetime] = None
     created_at: datetime
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

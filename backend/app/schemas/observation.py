@@ -15,6 +15,10 @@ class ObservationCreate(BaseModel):
     identified_species_name: Optional[str] = None
     weather: Optional[str] = None
     temperature: Optional[float] = None
+    altitude_m: Optional[float] = None
+    horizontal_accuracy_m: Optional[float] = None
+    location_source: Optional[str] = None
+    location_captured_at: Optional[datetime] = None
 
 
 class ObservationUpdate(BaseModel):

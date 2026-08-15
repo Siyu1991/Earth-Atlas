@@ -21,6 +21,7 @@ async function request(path, options = {}) {
     throw new Error(err.detail || `API Error: ${res.status}`)
   }
 
+  if (res.status === 204) return null
   return res.json()
 }
 

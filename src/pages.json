@@ -1,0 +1,37 @@
+{
+  "pages": [
+    { "path": "pages/home/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/atlas/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/observe/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/community/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/community/nearby", "style": { "navigationStyle": "custom", "backgroundColor": "#FFFFFF" } },
+    { "path": "pages/community/post", "style": { "navigationStyle": "custom", "backgroundColor": "#FFFFFF" } },
+    { "path": "pages/community/missions", "style": { "navigationStyle": "custom", "backgroundColor": "#FFFFFF" } },
+    { "path": "pages/community/event", "style": { "navigationStyle": "custom", "backgroundColor": "#FFFFFF" } },
+    { "path": "pages/community/profile", "style": { "navigationStyle": "custom", "backgroundColor": "#FFFFFF" } },
+    { "path": "pages/map/index", "style": { "navigationStyle": "custom", "backgroundColor": "#DFE8DF" } },
+    { "path": "pages/profile/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/network/index", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/network/globe", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/species/detail", "style": { "navigationStyle": "custom" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "地球图鉴",
+    "navigationBarBackgroundColor": "#F3F5EF",
+    "backgroundColor": "#F3F5EF"
+  },
+  "tabBar": {
+    "color": "#899289",
+    "selectedColor": "#2E7D32",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "探索" },
+      { "pagePath": "pages/atlas/index", "text": "图鉴" },
+      { "pagePath": "pages/observe/index", "text": "识别" },
+      { "pagePath": "pages/community/index", "text": "社区" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  }
+}

@@ -28,3 +28,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local backups, generated sync logs and browser/image work files
+/backend/backups/
+/tmp/
+
+# Downloaded species images
+/resource_pic/

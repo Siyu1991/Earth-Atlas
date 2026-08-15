@@ -1,13 +1,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from app.config import get_settings
 from app.api import (
     auth, users, species, observations, relationships,
     achievements, missions, community, search, ai, knowledge_graph,
     image_proxy,
+    admin,
 )
 
 settings = get_settings()
+resource_pic_root = Path(__file__).resolve().parents[2] / "resource_pic"
+resource_pic_root.mkdir(parents=True, exist_ok=True)
+resource_user_data_root = Path(__file__).resolve().parents[2] / "resource_user_data"
+resource_user_data_root.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(
     title="Earth Atlas API",
@@ -25,6 +32,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.mount(
+    "/resource_pic",
+    StaticFiles(directory=resource_pic_root),
+    name="resource_pic",
+)
+app.mount("/resource_user_data", StaticFiles(directory=resource_user_data_root), name="resource_user_data")
+
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(users.router, prefix=settings.API_V1_PREFIX)
 app.include_router(species.router, prefix=settings.API_V1_PREFIX)
@@ -37,6 +51,7 @@ app.include_router(search.router, prefix=settings.API_V1_PREFIX)
 app.include_router(ai.router, prefix=settings.API_V1_PREFIX)
 app.include_router(knowledge_graph.router, prefix=settings.API_V1_PREFIX)
 app.include_router(image_proxy.router, prefix=settings.API_V1_PREFIX)
+app.include_router(admin.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

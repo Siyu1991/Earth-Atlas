@@ -1,25 +1,25 @@
 <template>
   <div class="users-page">
     <div class="page-header">
-      <h2>User Management</h2>
+      <h2>{{ t('users.heading') }}</h2>
       <div class="header-stats">
-        <span class="stat-pill">{{ users.length }} users</span>
+        <span class="stat-pill">{{ t('users.count', { count: users.length }) }}</span>
       </div>
     </div>
 
-    <DataTable :columns="columns" :data="users" search-placeholder="Search users...">
+    <DataTable :columns="columns" :data="users" :search-placeholder="t('users.search')">
       <template #level="{ value }">
         <span class="level-badge">Lv.{{ value || 1 }}</span>
       </template>
       <template #status="{ row }">
         <span :class="'badge badge-' + (row.is_active !== false ? 'green' : 'red')">
-          {{ row.is_active !== false ? 'Active' : 'Banned' }}
+          {{ row.is_active !== false ? t('users.active') : t('users.banned') }}
         </span>
       </template>
       <template #actions="{ row }">
         <div class="action-btns">
           <button class="btn btn-sm btn-outline" @click.stop="toggleBan(row)">
-            {{ row.is_active !== false ? 'Ban' : 'Unban' }}
+            {{ row.is_active !== false ? t('users.ban') : t('users.unban') }}
           </button>
         </div>
       </template>
@@ -28,28 +28,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import api from '../api'
 import DataTable from '../components/DataTable.vue'
+import { useLocale } from '../composables/useLocale'
 
+const { t } = useLocale()
 const users = ref([])
 
-const columns = [
-  { key: 'username', label: 'Username' },
-  { key: 'email', label: 'Email' },
-  { key: 'level', label: 'Level' },
-  { key: 'xp', label: 'XP' },
-  { key: 'total_observations', label: 'Observations' },
-  { key: 'status', label: 'Status' },
-  { key: 'actions', label: 'Actions', sortable: false },
-]
+const columns = computed(() => [
+  { key: 'username', label: t('users.username') }, { key: 'email', label: t('users.email') },
+  { key: 'level', label: t('users.level') }, { key: 'xp', label: t('users.xp') },
+  { key: 'total_observations', label: t('users.observations') }, { key: 'status', label: t('users.status') },
+  { key: 'actions', label: t('users.actions'), sortable: false },
+])
 
 async function toggleBan(user) {
   try {
     await api.patch(`/users/${user.id}/ban`)
     user.is_active = user.is_active === false ? true : false
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 

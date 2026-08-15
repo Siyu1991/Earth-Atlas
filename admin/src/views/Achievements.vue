@@ -1,10 +1,10 @@
 <template>
   <div class="achievements-page">
     <div class="page-header">
-      <h2>Achievements</h2>
+      <h2>{{ t('achievements.heading') }}</h2>
       <button class="btn btn-primary" @click="showAddModal = true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Achievement
+        {{ t('achievements.new') }}
       </button>
     </div>
 
@@ -20,10 +20,10 @@
         <p class="ach-desc">{{ ach.description }}</p>
         <div class="ach-footer">
           <span class="ach-points">{{ ach.points }} XP</span>
-          <span class="ach-rarity" :class="'rarity-' + ach.rarity">{{ ach.rarity }}</span>
+          <span class="ach-rarity" :class="'rarity-' + ach.rarity">{{ t(`rarity.${ach.rarity}`) }}</span>
         </div>
         <div class="ach-earned">
-          {{ ach.earned_count || 0 }} users earned this
+          {{ t('achievements.earned', { count: ach.earned_count || 0 }) }}
         </div>
       </div>
     </div>
@@ -31,39 +31,39 @@
     <div v-if="showAddModal" class="modal-overlay" @click.self="showAddModal = false">
       <div class="modal-content">
         <div class="modal-header">
-          <h3>Create Achievement</h3>
+          <h3>{{ t('achievements.create') }}</h3>
           <button class="modal-close" @click="showAddModal = false">&times;</button>
         </div>
         <form @submit.prevent="addAchievement">
           <div class="form-group">
-            <label>Title</label>
+            <label>{{ t('achievements.title') }}</label>
             <input v-model="newAch.title" class="form-input" required />
           </div>
           <div class="form-group">
-            <label>Description</label>
+            <label>{{ t('achievements.description') }}</label>
             <textarea v-model="newAch.description" class="form-input" rows="3" required></textarea>
           </div>
           <div class="form-group">
-            <label>XP Points</label>
+            <label>{{ t('achievements.points') }}</label>
             <input v-model.number="newAch.points" type="number" class="form-input" />
           </div>
           <div class="form-group">
-            <label>Rarity</label>
+            <label>{{ t('achievements.rarity') }}</label>
             <select v-model="newAch.rarity" class="form-input">
-              <option value="common">Common</option>
-              <option value="uncommon">Uncommon</option>
-              <option value="rare">Rare</option>
-              <option value="epic">Epic</option>
-              <option value="legendary">Legendary</option>
+              <option value="common">{{ t('rarity.common') }}</option>
+              <option value="uncommon">{{ t('rarity.uncommon') }}</option>
+              <option value="rare">{{ t('rarity.rare') }}</option>
+              <option value="epic">{{ t('rarity.epic') }}</option>
+              <option value="legendary">{{ t('rarity.legendary') }}</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Requirement</label>
-            <input v-model="newAch.requirement" class="form-input" placeholder="e.g. observe 50 species" />
+            <label>{{ t('achievements.requirement') }}</label>
+            <input v-model="newAch.requirement" class="form-input" :placeholder="t('achievements.requirementPlaceholder')" />
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button type="button" class="btn btn-outline" @click="showAddModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary">Create Achievement</button>
+            <button type="button" class="btn btn-outline" @click="showAddModal = false">{{ t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ t('achievements.create') }}</button>
           </div>
         </form>
       </div>
@@ -74,7 +74,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import api from '../api'
+import { useLocale } from '../composables/useLocale'
 
+const { t } = useLocale()
 const achievements = ref([])
 const showAddModal = ref(false)
 const newAch = ref({ title: '', description: '', points: 100, rarity: 'common', requirement: '' })
@@ -93,7 +95,7 @@ async function addAchievement() {
     showAddModal.value = false
     fetchAchievements()
   } catch (e) {
-    alert('Error: ' + e.message)
+    alert(t('common.error', { message: e.message }))
   }
 }
 

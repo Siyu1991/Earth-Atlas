@@ -19,6 +19,9 @@ class UserUpdate(BaseModel):
     display_name: Optional[str] = None
     bio: Optional[str] = None
     avatar_url: Optional[str] = None
+    cover_url: Optional[str] = None
+    location_name: Optional[str] = None
+    membership_title: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
 
@@ -40,6 +43,10 @@ class UserResponse(BaseModel):
     username: str
     display_name: Optional[str] = None
     avatar_url: Optional[str] = None
+    cover_url: Optional[str] = None
+    location_name: Optional[str] = None
+    membership_title: Optional[str] = None
+    is_verified_observer: bool = False
     bio: Optional[str] = None
     level: int = 1
     xp: int = 0
@@ -47,6 +54,7 @@ class UserResponse(BaseModel):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     is_active: bool = True
+    is_admin: bool = False
     created_at: datetime
 
     class Config:
